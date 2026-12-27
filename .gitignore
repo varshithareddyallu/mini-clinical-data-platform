@@ -1,0 +1,10 @@
+# secrets and data must never be committed
+.secrets/
+out/
+*.duckdb
+*.csv
+*.zip
+coherent-clinical-data-csv/
+__pycache__/
+.pytest_cache/
+.venv/

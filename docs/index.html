@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clinical Data Platform</title>
+<meta name="description" content="Clean patient data, counts only. Try to find one person in it.">
+<style>
+:root{--ink:#17211f;--soft:#55635f;--line:#d5ddd9;--paper:#f7f9f8;--card:#fff;--go:#0b6b57;--stop:#b3261e;--stopbg:#fdecea;--gobg:#e5f3ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1{font:700 clamp(30px,6vw,46px)/1.12 Georgia,"Times New Roman",serif;margin:0 0 14px;text-wrap:balance}
+h2{font:700 25px/1.25 Georgia,"Times New Roman",serif;margin:52px 0 8px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:var(--go)}
+.links a{margin-right:20px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.mode{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:16px}
+.mode label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.mode input{accent-color:var(--go);width:18px;height:18px}
+.ask{display:grid;gap:8px}
+.ask button{display:flex;justify-content:space-between;gap:14px;align-items:center;width:100%;min-height:48px;padding:10px 14px;font:inherit;text-align:left;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ask button:hover:not(:disabled){border-color:var(--go)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7cc4b2;outline-offset:2px}
+.ask button:disabled{cursor:default}
+.ask b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ask .yes{background:var(--gobg);border-color:#a9d3c7}.ask .yes b{color:var(--go)}
+.ask .no{background:var(--stopbg);border-color:#efb8b3}.ask .no b{color:var(--stop)}
+#say{margin:16px 0;padding:14px 16px;border-radius:8px;background:var(--paper);min-height:76px}
+#say.leak{background:var(--stopbg);color:#7c1710}#say.safe{background:var(--gobg);color:#07483a}
+.reset{font:inherit;font-weight:600;padding:9px 16px;min-height:44px;border:1px solid var(--ink);border-radius:8px;background:none;color:inherit;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);margin:6px 0 14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:15px;color:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre{background:#17211f;color:#e8f0ed;padding:16px;border-radius:8px;overflow-x:auto;font-size:14.5px;line-height:1.6}
+.note{color:var(--soft);font-size:15.5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hospital data you can question, without finding a person in it</h1>
+<p>This project cleans 1.89 million rows of synthetic patient records, replaces every identity, and answers questions with counts only.</p>
+<p><strong>66 patients</strong> were 18 or over when they started metformin, had type 2 diabetes, and had an HbA1c above 5.7% on a later day. A second program that reads the raw files separately also gives 66.</p>
+<p class="links"><a href="https://github.com/varshithareddyallu/mini-clinical-data-platform">Code on GitHub</a><a href="https://github.com/varshithareddyallu/mini-clinical-data-platform/blob/main/WRITEUP.md">One-page write-up</a></p>
+
+<h2>Try to expose someone</h2>
+<p>In this example, a small group of patients has diabetes but takes neither drug. Ask questions in any order and see if you can work out how many they are.</p>
+<div class="card">
+  <div class="mode" role="radiogroup" aria-label="Protection">
+    <label><input type="radio" name="mode" value="basic" checked> Only hide counts under 10</label>
+    <label><input type="radio" name="mode" value="guard"> Use this project's guard</label>
+  </div>
+  <div class="ask" id="ask"></div>
+  <div id="say" role="status"></div>
+  <button class="reset" id="reset" type="button">Start over</button>
+</div>
+<p class="note" style="margin-top:12px">The numbers here are an invented example, and this is a small copy of the idea in JavaScript. The real guard is <a href="https://github.com/varshithareddyallu/mini-clinical-data-platform/blob/main/cdp/guard.py">guard.py</a>. No patient data is on this page.</p>
+
+<h2>What happened on the full dataset</h2>
+<p>The platform attacks itself with 713 allowed questions, then combines the answers to find small groups.</p>
+<div class="scroll"><table>
+<tr><th>Protection</th><th class="n">Answered</th><th class="n">Small groups exposed</th></tr>
+<tr><td>Refuse counts under 10</td><td class="n">546</td><td class="n">62</td></tr>
+<tr><td>Also compare every pair of counts</td><td class="n">230</td><td class="n">0</td></tr>
+<tr><td>Also check combinations (this project)</td><td class="n">111</td><td class="n">0</td></tr>
+</table></div>
+<p class="note">Comparing pairs was enough in this attack, and it answered more questions. It misses the four-count case you can try above.</p>
+
+<h2>A mistake that became a feature</h2>
+<p>My first run rejected 14,680 good lab rows for the same reason. The data was fine and our unit rule was wrong. Now the program compares what unit labels claim with what the values show.</p>
+<div class="scroll"><table>
+<tr><th>Test</th><th>Labels in the file</th><th>Labels say</th><th>Values show</th><th>Verdict</th></tr>
+<tr><td>Globulin</td><td>g/L and g/dL</td><td>10x apart</td><td>0.82x</td><td><strong>Label looks wrong</strong> (12,773 rows)</td></tr>
+<tr><td>ALT</td><td>U/L and [iU]/L</td><td>1x</td><td>0.26x</td><td>Same unit, two spellings</td></tr>
+<tr><td>eGFR</td><td>mL/min/1.73 m² and mL/min</td><td>unknown</td><td>0.36x</td><td>Cannot compare, a person decides</td></tr>
+</table></div>
+
+<h2>Bad inputs, and what it does</h2>
+<div class="scroll"><table>
+<tr><th>Input</th><th>Response</th></tr>
+<tr><td>Lab test dated 30 February</td><td>Rejected and logged</td></tr>
+<tr><td>Diagnosis for a patient who does not exist</td><td>Rejected and logged</td></tr>
+<tr><td>HbA1c of 48 mmol/mol</td><td>Converted to 6.5%</td></tr>
+<tr><td>Query for one patient</td><td>Refused</td></tr>
+<tr><td>"diabetics not on metformin"</td><td>No count: it does not understand "not", so it does not guess</td></tr>
+</table></div>
+
+<h2>Run it yourself</h2>
+<pre>pip install -r requirements.txt
+python -m cdp run --data path/to/coherent-clinical-data-csv
+python -m cdp ask "how many diabetics take metformin"</pre>
+<p class="note">Built by Allu Varshitha Reddy with AI assistance for the Dumroo Hackathon 2026. Data: Coherent Data Set, MITRE, CC BY 4.0. All patients are synthetic.</p>
+</main>
+<script>
+// 8 kinds of patient: [diabetes, metformin, insulin] -> how many. Only the first group is small.
+const CELLS=[[1,0,0,5],[1,1,0,100],[1,0,1,80],[1,1,1,20],[0,1,0,90],[0,0,1,70],[0,1,1,40],[0,0,0,595]];
+const QUESTIONS=[["have diabetes",[1,0,0]],["have diabetes and take metformin",[1,1,0]],["have diabetes and take insulin",[1,0,1]],
+["have diabetes and take both drugs",[1,1,1]],["take metformin",[0,1,0]],["take insulin",[0,0,1]],["take both drugs",[0,1,1]]];
+const row=need=>CELLS.map(c=>need.every((n,i)=>!n||c[i])?1:0);
+const count=need=>row(need).reduce((s,on,i)=>s+on*CELLS[i][3],0);
+function rank(rows){
+  rows=rows.map(r=>r.slice());let r=0;
+  for(let c=0;c<8;c++){
+    const p=rows.findIndex((x,i)=>i>=r&&Math.abs(x[c])>1e-9);
+    if(p<0)continue;
+    [rows[r],rows[p]]=[rows[p],rows[r]];
+    for(let i=r+1;i<rows.length;i++){const f=rows[i][c]/rows[r][c];rows[i]=rows[i].map((x,j)=>x-f*rows[r][j]);}
+    r++;
+  }
+  return r;
+}
+// A group can be worked out if adding it as one more equation tells us nothing new.
+function exposed(rows){
+  for(let m=1;m<256;m++){
+    const g=CELLS.map((_,i)=>m>>i&1),size=g.reduce((s,on,i)=>s+on*CELLS[i][3],0);
+    if(size<10&&rank(rows)===rank([...rows,g]))return true;
+  }
+  return false;
+}
+const ask=document.getElementById("ask"),say=document.getElementById("say");
+let known,leaked;
+const guarded=()=>document.querySelector("[name=mode]:checked").value==="guard";
+function tell(text,kind=""){say.className=kind;say.textContent=text;}
+function start(){
+  known=[Array(8).fill(1)];leaked=false;ask.textContent="";
+  for(const [text,need] of QUESTIONS){
+    const b=document.createElement("button"),t=document.createElement("span"),n=document.createElement("b");
+    b.type="button";t.textContent="How many patients "+text+"?";n.textContent="Ask";b.append(t,n);
+    b.onclick=()=>answer(b,n,need);ask.append(b);
+  }
+  tell("There are 1,000 patients. Ask your first question.");
+}
+function answer(b,n,need){
+  b.disabled=true;
+  const next=[...known,row(need)];
+  if(guarded()&&exposed(next)){
+    b.className="no";n.textContent="Refused";
+    tell("Refused. With the answers you already have, this one would let you work out a group of fewer than 10 patients.","safe");
+    return;
+  }
+  known=next;b.className="yes";n.textContent=count(need);
+  if(!leaked&&exposed(known)){
+    leaked=true;
+    tell("You did it: 205 − 120 − 100 + 20 = 5. Every count looked safe, but five people have diabetes and take neither drug. Now try again with the guard on.","leak");
+  }else if(!leaked)tell("Answered. Nobody can be worked out from what you know so far.");
+}
+document.getElementById("reset").onclick=start;
+document.querySelectorAll("[name=mode]").forEach(r=>r.onchange=start);
+start();
+</script>
+</body>
+</html>

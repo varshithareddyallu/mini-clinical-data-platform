@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from . import ingest, normalize, privacy, question
+from . import ingest, normalize, privacy, question, units
 from .config import RULES
 
 
@@ -47,6 +47,7 @@ def run(folder: Path, out: Path, key_file: Path, as_of: date) -> dict:
         "rejected": [{"file": f, "rule": r, "rows": n, "reason": RULES[r]} for f, r, n in rejected],
         "changed": [{"file": f, "rule": r, "rows": n, "what": RULES[r]}
                     for f, rules in changes.items() for r, n in rules.items()],
+        "unit_check": units.inspect(con),
         "sensitivity": variants, "shift_proof": question.shift_proof(con),
     }
     ledger = out / "rejected_rows.csv"
@@ -83,6 +84,7 @@ def summary(report: dict) -> str:
     for title, key, text in (("REJECTED", "rejected", "reason"), ("CHANGED", "changed", "what")):
         lines.append(f"\n{title}")
         lines += [f"  {r['file']:<14}{r['rows']:>10,}  {r['rule']}: {r[text]}" for r in report[key]] or ["  none"]
+    lines += ["\nUNIT DETECTIVE (do the labels fit the values?)", *units.describe(report["unit_check"])]
     lines.append("\nWHAT IF WE HAD DECIDED DIFFERENTLY?")
     lines += [f"  {str(v['answer']):>9}  {changes(v)}  {v['decision']}" for v in report["sensitivity"]]
     p, s = report["shift_proof"], report["leak_scan"]

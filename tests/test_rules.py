@@ -13,6 +13,7 @@ from cdp.guard import Guard
 from cdp.ingest import parse_line
 from cdp.normalize import age, day
 from cdp.privacy import made_up_id, shift_days
+from cdp.units import expected_ratio, verdict
 
 
 def sql(expression):
@@ -64,6 +65,22 @@ def test_shift_is_stable_and_never_zero():
 ])
 def test_only_well_formed_lines_are_loaded(line, expected):
     assert parse_line(line, 3) == expected
+
+
+@pytest.mark.parametrize("label, other, expected", [
+    ("g/L", "g/dL", 10), ("mg/dL", "g/L", 100), ("[iU]/L", "U/L", 1), ("mL/min", "%", None), ("mmol/L", "mg/dL", None)])
+def test_what_the_labels_say(label, other, expected):
+    assert expected_ratio(label, other) == (expected if expected is None else pytest.approx(expected))
+
+
+@pytest.mark.parametrize("expected, actual, answer", [
+    (None, 2.8, "cannot compare these units"),
+    (1, 0.3, "same unit, two spellings"),
+    (10, 0.82, "LABEL LOOKS WRONG"),                    # the globulin case in the real data
+    (10, 9.1, "really different units, convert"),
+    (0.1, 0.11, "really different units, convert")])
+def test_unit_verdict(expected, actual, answer):
+    assert verdict(expected, actual) == answer
 
 
 def people(start, stop, total=1000):

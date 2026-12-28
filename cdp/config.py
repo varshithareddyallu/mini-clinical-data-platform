@@ -31,6 +31,12 @@ UNIT_CONVERSIONS = {
     ("29463-7", "lb"): ("kg", 0.45359237, 0.0),           # body weight
     ("8302-2", "in"): ("cm", 2.54, 0.0),                  # body height
     ("8302-2", "m"): ("cm", 100.0, 0.0),
+    # Same value, different label (factor 1). Found in the real data.
+    ("1742-6", "[iu]/l"): ("U/L", 1.0, 0.0),              # ALT: two spellings of one unit
+    ("1920-8", "[iu]/l"): ("U/L", 1.0, 0.0),              # AST
+    ("6768-6", "[iu]/l"): ("U/L", 1.0, 0.0),              # alkaline phosphatase
+    ("33914-3", "ml/min"): ("mL/min/{1.73_m2}", 1.0, 0.0),  # eGFR: defined per 1.73 m2
+    ("10834-0", "g/l"): ("g/dL", 1.0, 0.0),               # globulin: labelled g/L, values are g/dL sized
 }
 
 # Values outside these limits are not survivable or not physical, so they are
@@ -41,6 +47,7 @@ PLAUSIBLE_RANGE = {
     "2345-7": (5.0, 3000.0),
     "29463-7": (0.2, 700.0),
     "8302-2": (15.0, 280.0),
+    "10834-0": (0.5, 12.0),        # a genuine g/L value (20 to 35) falls outside, so it is caught
 }
 
 RULES = {
@@ -64,8 +71,7 @@ RULES = {
     # rows kept but changed
     "timestamp_to_date": "Time of day dropped, calendar date kept as written",
     "drug_name_to_generic": "Drug description reduced to its generic ingredient names",
-    "unit_converted": "Value converted to the stored unit for that test",
-    "unit_spelling": "Unit spelling aligned, value unchanged",
+    "unit_converted": "Value converted, or unit relabelled, to the stored unit for that test",    "unit_spelling": "Unit spelling aligned, value unchanged",
     "bad_stop_date": "End date was not a real date or came before the start; set to blank",
     "blank_stop_date": "No end date; kept as blank, meaning ongoing or not recorded",
     "bad_death_date": "Death date was not a real date or came before birth; set to blank",

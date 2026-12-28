@@ -1,7 +1,34 @@
 # Mini Clinical Data Platform
 
-Raw patient CSV files in, one clean private dataset out, with a counts-only API on top.
-Dumroo Hackathon 2026, Problem 3.
+Turns raw patient records into one clean, private dataset that researchers can question, without anyone being able to find a single person in it. Dumroo Hackathon 2026, Problem 3.
+
+**Research answer: 66 patients.** A second program that reads the raw files in a different way also gives 66.
+
+**[Live demo](https://varshithareddyallu.github.io/mini-clinical-data-platform/)** (try to expose someone, then switch the guard on) | [One-page write-up](WRITEUP.md) | [AI log](AI_LOG.md)
+
+## Results on the full dataset
+
+| What | Result |
+|---|---|
+| Rows processed | 1,891,032 in about 10 seconds on a MacBook Air |
+| Rows removed | 1,249, all exact repeats, each logged with its line number |
+| Lab rows whose unit label was corrected or aligned | 27,443, values unchanged |
+| Real identifiers found in the output | 0 of 244,966 searched for |
+| Small groups exposed in a 713-question attack | 62 if only counts under 10 are refused, 0 with this guard |
+| Automated tests | 102 |
+
+## What the brief asked for, and where it is
+
+| Requirement | Where |
+|---|---|
+| Ingestion, with every rejected row recorded | `cdp/ingest.py`, `out/rejected_rows.csv` |
+| Normalization: dates, drug names, units, repeats, blanks | `cdp/normalize.py`, `cdp/drugs.py`, rules in `cdp/config.py` |
+| Privacy: stable made-up IDs, no identifying detail in outputs | `cdp/privacy.py` |
+| Query API: counts only, refuses under 10 | `cdp/api.py`, `cdp/guard.py` |
+| Several queries that together reveal one person | Explained in `WRITEUP.md`, and also built in `cdp/guard.py` |
+| Bad inputs (14 of them) | `python -m cdp bad-inputs` |
+| Bonus: date shifting | `cdp/privacy.py`, checked in `cdp/question.py` |
+| Bonus: own features | Unit detective (`cdp/units.py`), plain-English questions (`cdp/ask.py`), self-attack (`cdp/attack.py`) |
 
 ## Set up (Python 3.10 or newer)
 

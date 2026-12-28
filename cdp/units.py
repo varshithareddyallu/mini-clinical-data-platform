@@ -37,9 +37,9 @@ def verdict(expected: float | None, actual: float) -> str:
     """Compare what the labels say with what the values show."""
     if expected is None:
         return "cannot compare these units"
-    if math.isclose(expected,1):
+    if math.isclose(expected, 1):
         return "same unit, two spellings"
-    if abs(math.log(actual)) < abs(math.log(actual / expected )):
+    if abs(math.log(actual)) < abs(math.log(actual / expected)):
         # On a log scale, "10 times larger" and "10 times smaller" are equally far from 1.
         return "LABEL LOOKS WRONG"
     return "really different units, convert"

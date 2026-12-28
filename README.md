@@ -24,6 +24,7 @@ This prints the research answer and writes to `out/`:
 
     python -m cdp bad-inputs --data path/to/folder    # break a sample on purpose, show each response
     python -m cdp attack                              # try to break our own privacy, compare three guards
+    python -m cdp ask "how many diabetics take metformin"
     python -m cdp serve                               # API at http://127.0.0.1:8000/docs
     python -m pytest                                  # rule tests, no patient data needed
 
@@ -40,9 +41,15 @@ The research question through the API:
     guard.py      decides whether a count may be shown
     attack.py     attacks the API using only allowed questions
     api.py        counts only
+    ask.py        turns a plain-English question into an API query, or says it cannot
+    units.py      warns when a unit label does not fit its values
     config.py     every rule, limit and unit conversion in one place
 
 ## The secret key
 
 Made-up IDs depend on a key, created on the first run in `.secrets/cdp.key` (ignored by git) or read
 from the `CDP_KEY` environment variable. Keep the key to keep the same IDs. Never share it.
+
+## Data
+
+Coherent Data Set, MITRE, CC BY 4.0. All patients are synthetic. The data is not in this repository.

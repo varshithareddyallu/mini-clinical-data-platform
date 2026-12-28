@@ -1,6 +1,12 @@
 # AI log
 
-Tool: Claude. Used for: comparing the three problems, planning, and writing the first version of the code, tests and docs.
+Tool: Claude. Used for: comparing the three problems, planning, writing most of the code, tests and
+documents, and explaining the code to me.
+
+## Who did what
+- **Claude wrote** the first version of the pipeline, the guard, the attack, the tests and the plain-English reader.
+- **I wrote** `verdict()` in `cdp/units.py`, the decision at the heart of the unit detective.
+- **I ran** everything on the real data. Claude only tested on made-up rows, so my runs are where the real problems showed up.
 
 ## What AI got wrong, and what changed
 1. **Rejected every HbA1c.** The range check compared `limits.code` with `"CODE"`. DuckDB ignores case in names, so it compared a column with itself and the answer came out as 0. The independent answer said 365 on test rows, which exposed it. Fixed by joining the limits on a differently named column.
@@ -11,6 +17,12 @@ Tool: Claude. Used for: comparing the three problems, planning, and writing the 
 6. **Privacy guard with a hole.** The first guard compared counts two at a time. Four counts (205, 120, 100, 20) got past it and exposed 5 patients. Replaced with a check on the whole system of equations, tested against exact brute force on 40 random cases.
 7. **Guard too slow.** The first versions of that check took minutes. Fixed with a faster search and a limit of 100 distinct answers.
 8. **An attack that proved nothing.** The first attack only tried common diagnoses and found no leaks even with the weakest guard. It now includes rare ones.
+9. **Good rows rejected.** The first run on the real data rejected 14,680 lab rows as "unknown unit". I listed the units per test: ALT, AST and alkaline phosphatase had one unit spelled two ways, eGFR had a shortened label, and globulin had a wrong label. The rule was wrong, not the data. After the fix, only 1,249 exact repeats are removed.
+10. **A wrong hint about units.** Claude first said that values far apart mean a conversion is needed. The eGFR rows showed that is not always so: the groups may simply be different patients.
+11. **A wrong shortcut.** "Blood thinner" was linked to warfarin, but clopidogrel is one too, so counts would have been too low. Removed, with a rule that a shortcut must mean exactly the same thing.
+12. **Drug names not fully cleaned.** "Abuse-Deterrent ... Oxycodone" was stored as a drug called "abuse-deterrent". Found by listing every drug name in the real output.
 
-## What I changed or rejected
-[Varshitha: add your own decisions here as you review the code.]
+## What I decided, changed or rejected
+- Chose the unit detective and plain-English questions as my own features. Both ideas were already on my mind.
+- Left out "delete a patient on request", because the count before and after would reveal that person.
+- [Varshitha: add anything else you decided, in your own words.]

@@ -27,6 +27,10 @@ def sql(expression):
     ("Acetaminophen 325 MG Oral Tablet [Tylenol]", ("acetaminophen",)),
     ("Potassium Chloride 8 MEQ Extended Release Oral Tablet", ("potassium chloride",)),
     ("Jolivette 28 Day Pack", ("norethindrone",)),
+    ("Abuse-Deterrent 12 HR Oxycodone Hydrochloride 15 MG Extended Release Oral Tablet", ("oxycodone",)),
+    ("Acetaminophen/Hydrocodone", ("acetaminophen", "hydrocodone")),
+    ("Norinyl 1+50 28 Day Pack", ("mestranol", "norethindrone")),
+    ("3 ML Amiodarone hydrocholoride 50 MG/ML Prefilled Syringe", ("amiodarone",)),
     ("", ()), (None, ()),
 ])
 def test_drug_names(text, expected):
